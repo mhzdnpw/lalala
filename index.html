@@ -1,56 +1,79 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LALALA</title>
+  <title>LALALA - Cashier System</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
 <div class="app">
+
+  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-icon">L</div>
-      <span>LALALA</span>
+      LALALA
     </div>
 
     <div class="nav-label">MENU UTAMA</div>
+
     <nav>
-      <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
-      <button class="nav-link" data-page="kasir"><span>🛒</span> Kasir</button>
-      <button class="nav-link" data-page="stok"><span>📦</span> Stok Bahan</button>
-      <button class="nav-link" data-page="riwayat"><span>📋</span> Riwayat Transaksi</button>
+      <button class="nav-link active" data-page="dashboard" type="button">
+        <span>▦</span> Dashboard
+      </button>
+      <button class="nav-link" data-page="kasir" type="button">
+        <span>▣</span> Kasir
+      </button>
+      <button class="nav-link" data-page="stok" type="button">
+        <span>▤</span> Stok Bahan
+      </button>
+      <button class="nav-link" data-page="riwayat" type="button">
+        <span>◷</span> Riwayat Penjualan
+      </button>
     </nav>
 
     <div class="sidebar-bottom">
-      <div class="sidebar-status"><span></span> Sistem aktif</div>
-      <small>LALALA Management</small>
+      <div class="sidebar-status">
+        <span></span>
+        Sistem Aktif
+      </div>
+      <small>LALALA Cashier System</small>
     </div>
   </aside>
 
+  <!-- MAIN -->
   <main class="main">
+
     <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu">☰</button>
-      <div>
-        <h2 id="pageTitle">Dashboard</h2>
-        <p id="todayText"></p>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="mobile-menu" id="mobileMenu" type="button">☰</button>
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="todayText"></p>
+        </div>
       </div>
+
       <div class="topbar-right">
         <div class="profile-avatar">L</div>
       </div>
     </header>
 
+    <!-- DASHBOARD -->
     <section class="page active" id="dashboard">
+
       <div class="welcome-banner">
         <div>
-          <p class="welcome-tag">SELAMAT DATANG</p>
-          <h1>Halo, LALALA! 👋</h1>
-          <p>Pantau penjualan dan stok tokomu hari ini.</p>
+          <div class="welcome-tag">LALALA CASHIER SYSTEM</div>
+          <h1>Selamat Datang di LALALA 👋</h1>
+          <p>Kelola penjualan dan stok bahan dengan mudah.</p>
         </div>
         <div class="welcome-decoration">L</div>
       </div>
@@ -58,218 +81,597 @@
       <div class="section-heading">
         <div>
           <h3>Ringkasan Hari Ini</h3>
-          <p>Informasi aktivitas penjualan hari ini</p>
+          <p>Informasi penjualan hari ini.</p>
         </div>
       </div>
 
       <div class="summary-grid">
         <div class="summary-card">
           <div class="summary-icon green">Rp</div>
-          <div><span>Omzet Hari Ini</span><strong id="dashRevenue">Rp0</strong></div>
+          <div>
+            <span>Penjualan Hari Ini</span>
+            <strong id="dashRevenue">Rp0</strong>
+          </div>
         </div>
+
         <div class="summary-card">
           <div class="summary-icon blue">▤</div>
-          <div><span>Total Transaksi</span><strong id="dashTransactions">0</strong></div>
+          <div>
+            <span>Total Transaksi</span>
+            <strong id="dashTransactions">0</strong>
+          </div>
         </div>
+
         <div class="summary-card">
-          <div class="summary-icon orange">🛍</div>
-          <div><span>Menu Terjual</span><strong id="dashItems">0</strong></div>
+          <div class="summary-icon orange">🍢</div>
+          <div>
+            <span>Menu Terjual</span>
+            <strong id="dashItems">0</strong>
+          </div>
         </div>
+
         <div class="summary-card">
-          <div class="summary-icon purple">💳</div>
-          <div><span>Pembayaran Transfer</span><strong id="dashTransfer">Rp0</strong></div>
+          <div class="summary-icon purple">⇄</div>
+          <div>
+            <span>Penjualan Transfer</span>
+            <strong id="dashTransfer">Rp0</strong>
+          </div>
         </div>
       </div>
 
       <div class="section-heading">
         <div>
-          <h3>Stok Bahan</h3>
-          <p>Ringkasan persediaan bahan saat ini</p>
+          <h3>Ringkasan Stok</h3>
+          <p>Kondisi persediaan bahan saat ini.</p>
         </div>
-        <button class="text-button" data-goto="stok">Kelola stok →</button>
+        <button class="text-button" data-goto="stok" type="button">Lihat Stok</button>
       </div>
-      <div class="stock-overview dashboard-stock" id="dashboardStocks"></div>
 
-      <div class="section-heading">
-        <div>
-          <h3>Menu Favorit</h3>
-          <p>Menu dengan penjualan terbanyak hari ini</p>
-        </div>
+      <div class="stock-overview" id="dashboardStocks">
+        <div class="stock-mini">Memuat data stok...</div>
       </div>
+
       <div class="content-card">
-        <div id="popularMenus" class="popular-list"></div>
+        <div class="card-heading">
+          <h3>Menu Terlaris</h3>
+          <p>Menu dengan jumlah penjualan terbanyak.</p>
+        </div>
+        <div class="popular-list" id="popularMenus">
+          <div class="empty-table">Belum ada data penjualan.</div>
+        </div>
       </div>
+
     </section>
 
+    <!-- KASIR -->
     <section class="page" id="kasir">
+
       <div class="page-intro">
-        <div><h3>Kasir</h3><p>Pilih menu dan masukkan pesanan pelanggan.</p></div>
+        <div>
+          <h3>Kasir</h3>
+          <p>Pilih menu dan masukkan pesanan pelanggan.</p>
+        </div>
+        <button class="primary-button" id="openMenuModal" type="button">
+          + Tambah Menu
+        </button>
       </div>
 
       <div class="cashier-layout">
+
         <div class="menu-area">
+
           <div class="menu-toolbar">
-            <input type="text" id="menuSearch" placeholder="Cari menu...">
-            <button class="primary-button" id="openMenuModal">+ Tambah Menu</button>
+            <input type="search" id="menuSearch" placeholder="Cari menu...">
           </div>
+
           <div class="category-filter" id="categoryFilter">
-            <button class="filter-btn active" data-category="Semua">Semua</button>
-            <button class="filter-btn" data-category="Makanan">Makanan</button>
-            <button class="filter-btn" data-category="Minuman">Minuman</button>
+            <button class="filter-btn active" data-category="Semua" type="button">
+              Semua
+            </button>
           </div>
-          <div class="menu-grid" id="menuGrid"></div>
+
+          <div class="menu-grid" id="menuGrid">
+            <div class="empty-table">Memuat menu...</div>
+          </div>
+
         </div>
 
+        <!-- KERANJANG -->
         <div class="cart-panel">
+
           <div class="cart-header">
-            <div><h3>Pesanan</h3><p>Daftar pesanan pelanggan</p></div>
+            <div>
+              <h3>Pesanan</h3>
+              <p>Daftar pesanan pelanggan</p>
+            </div>
             <span class="cart-count" id="cartCount">0 item</span>
           </div>
 
           <div class="customer-fields">
-            <label>Nomor Meja</label>
-            <input type="number" id="tableNumber" min="1" max="20" placeholder="Masukkan nomor meja (1–20)">
-            <label>Nama Pelanggan <span class="optional">Opsional</span></label>
-            <input type="text" id="customerName" placeholder="Nama pelanggan">
+
+            <label for="tableNumber">Nomor Meja</label>
+            <input
+              type="number"
+              id="tableNumber"
+              min="1"
+              max="20"
+              placeholder="Nomor meja 1–20"
+            >
+
+            <label for="customerName">
+              Nama Pelanggan <span class="optional">Opsional</span>
+            </label>
+            <input
+              type="text"
+              id="customerName"
+              placeholder="Nama pelanggan"
+            >
+
           </div>
 
           <div class="cart-items" id="cartItems">
             <div class="empty-cart">
               <span>🛒</span>
               <p>Belum ada pesanan</p>
-              <small>Pilih menu untuk memulai</small>
+              <small>Pilih menu untuk memulai pesanan.</small>
             </div>
           </div>
 
           <div class="cart-footer">
-            <div class="total-row"><span>Total</span><strong id="cartTotal">Rp0</strong></div>
-            <label class="payment-label">Metode Pembayaran</label>
-            <div class="payment-options">
-              <button class="payment-btn active" data-payment="Tunai">Tunai</button>
-              <button class="payment-btn" data-payment="Transfer">Transfer</button>
+
+            <div class="total-row">
+              <span>Total</span>
+              <strong id="cartTotal">Rp0</strong>
             </div>
-            <button class="checkout-button" id="checkoutButton">Selesaikan Pesanan</button>
+
+            <label class="payment-label">Metode Pembayaran</label>
+
+            <div class="payment-options">
+              <button class="payment-btn active" data-payment="Tunai" type="button">
+                Tunai
+              </button>
+              <button class="payment-btn" data-payment="Transfer" type="button">
+                Transfer
+              </button>
+            </div>
+
+            <!-- PEMBAYARAN TUNAI -->
+            <div id="cashPaymentFields">
+
+              <div class="form-group">
+                <label for="cashReceived">Uang Diterima</label>
+                <input
+                  type="number"
+                  id="cashReceived"
+                  min="0"
+                  step="1"
+                  placeholder="Masukkan uang pelanggan"
+                >
+              </div>
+
+              <div class="total-row">
+                <span>Kembalian</span>
+                <strong id="cashChange">Rp0</strong>
+              </div>
+
+              <small id="cashPaymentHint">
+                Masukkan jumlah uang yang diterima.
+              </small>
+
+            </div>
+
+            <button class="checkout-button" id="checkoutButton" type="button">
+              Selesaikan Pesanan
+            </button>
+
           </div>
         </div>
+
       </div>
     </section>
 
+    <!-- STOK -->
     <section class="page" id="stok">
+
       <div class="page-intro">
-        <div><h3>Stok Bahan</h3><p>Kelola persediaan bahan baku LALALA.</p></div>
+        <div>
+          <h3>Manajemen Stok</h3>
+          <p>Kelola persediaan bahan baku LALALA.</p>
+        </div>
       </div>
 
-      <div class="stock-grid" id="stockGrid"></div>
-
       <div class="content-card form-card">
-        <h3>Tambah Bahan Stok</h3>
-        <p>Tambahkan bahan baru tanpa perlu mengubah kode aplikasi.</p>
+        <h3>Tambah Stok Baru</h3>
+        <p>Tambahkan bahan baru ke dalam daftar persediaan.</p>
+
         <form id="addStockForm" class="inline-form">
+
           <div class="form-group">
-            <label>Nama Bahan</label>
-            <input id="newStockName" required placeholder="Contoh: Saus">
+            <label for="newStockName">Nama Bahan</label>
+            <input
+              type="text"
+              id="newStockName"
+              placeholder="Contoh: Sambal"
+              required
+            >
           </div>
+
           <div class="form-group">
-            <label>Satuan</label>
-            <input id="newStockUnit" required placeholder="Contoh: botol">
+            <label for="newStockUnit">Satuan</label>
+            <input
+              type="text"
+              id="newStockUnit"
+              placeholder="Contoh: pcs, gram"
+              required
+            >
           </div>
+
           <div class="form-group">
-            <label>Stok Awal</label>
-            <input id="newStockQty" type="number" min="0" value="0" required>
+            <label for="newStockQty">Jumlah Stok</label>
+            <input
+              type="number"
+              id="newStockQty"
+              min="0"
+              step="any"
+              placeholder="0"
+              required
+            >
           </div>
-          <button class="primary-button" type="submit">+ Tambah Stok</button>
+
+          <button class="primary-button" type="submit">
+            + Tambah Stok
+          </button>
+
         </form>
       </div>
 
+      <div class="section-heading">
+        <div>
+          <h3>Daftar Bahan</h3>
+          <p>Stok bahan yang tersedia.</p>
+        </div>
+      </div>
+
+      <div class="stock-grid" id="stockGrid">
+        <div class="empty-table">Memuat stok...</div>
+      </div>
+
       <div class="content-card">
         <div class="card-heading">
-          <div><h3>Riwayat Perubahan Stok</h3><p>Catatan penambahan dan pengurangan stok</p></div>
+          <h3>Riwayat Perubahan Stok</h3>
+          <p>Catatan penambahan dan pengurangan stok bahan.</p>
         </div>
+
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Tanggal</th><th>Bahan</th><th>Aktivitas</th><th>Jumlah</th><th>Keterangan</th></tr>
+              <tr>
+                <th>Waktu</th>
+                <th>Nama Bahan</th>
+                <th>Aktivitas</th>
+                <th>Jumlah</th>
+                <th>Keterangan</th>
+              </tr>
             </thead>
-            <tbody id="stockLogTable"></tbody>
+            <tbody id="stockLogTable">
+              <tr>
+                <td colspan="5" class="empty-table">Belum ada riwayat stok.</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
+
     </section>
 
+    <!-- RIWAYAT -->
     <section class="page" id="riwayat">
-      <div class="page-intro history-intro">
-        <div><h3>Riwayat Transaksi</h3><p>Lihat laporan penjualan berdasarkan tanggal.</p></div>
-        <button class="primary-button" id="finishDayButton">Selesaikan Jualan Hari Ini</button>
-      </div>
 
-      <div class="date-filter">
-        <label>Pilih Tanggal</label>
-        <input type="date" id="historyDate">
+      <div class="page-intro history-intro">
+        <div>
+          <h3>Riwayat Penjualan</h3>
+          <p>Seluruh transaksi penjualan LALALA.</p>
+        </div>
       </div>
 
       <div class="summary-grid history-summary">
-        <div class="summary-card"><div class="summary-icon green">Rp</div><div><span>Total Pendapatan</span><strong id="historyRevenue">Rp0</strong></div></div>
-        <div class="summary-card"><div class="summary-icon blue">▤</div><div><span>Jumlah Transaksi</span><strong id="historyCount">0</strong></div></div>
-        <div class="summary-card"><div class="summary-icon orange">💵</div><div><span>Total Tunai</span><strong id="historyCash">Rp0</strong></div></div>
-        <div class="summary-card"><div class="summary-icon purple">💳</div><div><span>Total Transfer</span><strong id="historyTransfer">Rp0</strong></div></div>
+
+        <div class="summary-card">
+          <div class="summary-icon green">Rp</div>
+          <div>
+            <span>Total Penjualan</span>
+            <strong id="historyRevenue">Rp0</strong>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon blue">▤</div>
+          <div>
+            <span>Total Transaksi</span>
+            <strong id="historyCount">0</strong>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon orange">Rp</div>
+          <div>
+            <span>Pembayaran Tunai</span>
+            <strong id="historyCash">Rp0</strong>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon purple">⇄</div>
+          <div>
+            <span>Pembayaran Transfer</span>
+            <strong id="historyTransfer">Rp0</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="date-filter">
+        <label for="historyDate">Pilih Tanggal</label>
+        <input type="date" id="historyDate">
       </div>
 
       <div class="content-card">
         <div class="card-heading">
-          <div><h3>Daftar Transaksi</h3><p>Detail pesanan pada tanggal terpilih</p></div>
+          <h3>Daftar Transaksi</h3>
+          <p>Riwayat transaksi berdasarkan tanggal.</p>
         </div>
+
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Waktu</th><th>Meja</th><th>Pelanggan</th><th>Pesanan</th><th>Pembayaran</th><th>Total</th></tr>
+              <tr>
+                <th>Waktu</th>
+                <th>Meja</th>
+                <th>Pelanggan</th>
+                <th>Menu</th>
+                <th>Total</th>
+                <th>Pembayaran</th>
+              </tr>
             </thead>
-            <tbody id="historyTable"></tbody>
+            <tbody id="historyTable">
+              <tr>
+                <td colspan="6" class="empty-table">Belum ada transaksi.</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
-      <div class="content-card close-day-card" id="closeDayInfo"></div>
+
+      <div class="content-card">
+        <div class="close-day-card">
+          <div>
+            <h3>Tutup Jualan</h3>
+            <p>Catat penjualan hari ini dan jalankan proses tutup jualan.</p>
+            <div id="closeDayInfo"></div>
+          </div>
+
+          <button class="danger-button" id="finishDayButton" type="button">
+            Tutup Jualan
+          </button>
+        </div>
+      </div>
+
     </section>
+
   </main>
 </div>
 
+<!-- MODAL TAMBAH MENU -->
 <div class="modal-overlay" id="menuModal">
   <div class="modal">
+
     <div class="modal-header">
-      <div><h3>Tambah Menu Baru</h3><p>Masukkan informasi menu dan bahan yang digunakan.</p></div>
-      <button class="close-modal" id="closeMenuModal">×</button>
+      <div>
+        <h3>Tambah Menu</h3>
+        <p>Masukkan informasi menu baru.</p>
+      </div>
+      <button class="close-modal" id="closeMenuModal" type="button">×</button>
     </div>
+
     <form id="addMenuForm">
+
       <div class="form-group">
-        <label>Nama Menu</label>
-        <input id="newMenuName" required placeholder="Nama menu">
+        <label for="newMenuName">Nama Menu</label>
+        <input type="text" id="newMenuName" required>
       </div>
+
       <div class="form-group">
-        <label>Harga (Rp)</label>
-        <input id="newMenuPrice" type="number" min="0" required placeholder="Contoh: 15000">
+        <label for="newMenuPrice">Harga</label>
+        <input type="number" id="newMenuPrice" min="0" required>
       </div>
+
       <div class="form-group">
-        <label>Kategori</label>
-        <select id="newMenuCategory">
-          <option>Makanan</option>
-          <option>Minuman</option>
-        </select>
+        <label for="newMenuCategory">Kategori</label>
+        <input type="text" id="newMenuCategory" required>
       </div>
+
       <div class="form-group">
-        <label>Bahan yang digunakan</label>
+        <label for="newMenuStock">Bahan yang digunakan</label>
         <select id="newMenuStock">
-          <option value="">Tidak menggunakan stok</option>
+          <option value="">Pilih bahan stok</option>
         </select>
       </div>
+
       <div class="form-group">
-        <label>Jumlah bahan per porsi</label>
-        <input id="newMenuUsage" type="number" min="0" value="0">
+        <label for="newMenuUsage">Jumlah penggunaan bahan</label>
+        <input type="number" id="newMenuUsage" min="0.01" step="any" placeholder="Contoh: 10">
       </div>
-      <button class="primary-button full-button" type="submit">Simpan Menu</button>
+
+      <div class="modal-actions">
+        <button class="secondary-button" id="cancelMenuModal" type="button">Batal</button>
+        <button class="primary-button" type="submit">Simpan Menu</button>
+      </div>
+
     </form>
   </div>
 </div>
 
+<!-- MODAL TAMBAH STOK -->
+<div class="modal-overlay" id="stockAddModal">
+  <div class="modal stock-add-modal">
+
+    <div class="modal-header">
+      <div>
+        <h3>Tambah Stok</h3>
+        <p>Masukkan jumlah stok yang ingin ditambahkan.</p>
+      </div>
+      <button class="close-modal" id="closeStockAddModal" type="button">×</button>
+    </div>
+
+    <div class="form-group">
+      <label for="stockAddSelect">Pilih Bahan</label>
+      <select id="stockAddSelect">
+        <option value="">Pilih bahan</option>
+      </select>
+    </div>
+
+    <div class="stock-current-box">
+      <span>Stok Saat Ini</span>
+      <strong id="stockAddCurrent">0</strong>
+    </div>
+
+    <div class="form-group">
+      <label for="stockAddQty">Jumlah Tambahan</label>
+      <div class="stock-quantity-input">
+        <button id="stockAddMinus" type="button">−</button>
+        <input type="number" id="stockAddQty" min="0" step="any" value="1">
+        <button id="stockAddPlus" type="button">+</button>
+      </div>
+    </div>
+
+    <div class="stock-preview-box">
+      <span>Stok Setelah Ditambahkan</span>
+      <strong id="stockAddPreview">0</strong>
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary-button" id="cancelStockAdd" type="button">Batal</button>
+      <button class="primary-button" id="saveStockAdd" type="button">Simpan Stok</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL EDIT MENU -->
+<div class="modal-overlay" id="editMenuModal">
+  <div class="modal">
+
+    <div class="modal-header">
+      <div>
+        <h3>Edit Menu</h3>
+        <p>Ubah informasi menu atau hapus menu.</p>
+      </div>
+      <button class="close-modal" id="closeEditMenuModal" type="button">×</button>
+    </div>
+
+    <form id="editMenuForm">
+
+      <input type="hidden" id="editMenuId">
+
+      <div class="form-group">
+        <label for="editMenuName">Nama Menu</label>
+        <input type="text" id="editMenuName" required>
+      </div>
+
+      <div class="form-group">
+        <label for="editMenuPrice">Harga</label>
+        <input type="number" id="editMenuPrice" min="0" required>
+      </div>
+
+      <div class="form-group">
+        <label for="editMenuCategory">Kategori</label>
+        <input type="text" id="editMenuCategory" required>
+      </div>
+
+      <div class="modal-actions">
+        <button class="danger-button" id="deleteMenuButton" type="button">Hapus</button>
+        <button class="secondary-button" id="cancelEditMenu" type="button">Batal</button>
+        <button class="primary-button" id="saveEditMenu" type="submit">Simpan</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- MODAL EDIT STOK -->
+<div class="modal-overlay" id="editStockModal">
+  <div class="modal">
+
+    <div class="modal-header">
+      <div>
+        <h3>Edit Stok</h3>
+        <p>Ubah informasi bahan atau hapus stok.</p>
+      </div>
+      <button class="close-modal" id="closeEditStockModal" type="button">×</button>
+    </div>
+
+    <form id="editStockForm">
+
+      <input type="hidden" id="editStockId">
+
+      <div class="form-group">
+        <label for="editStockName">Nama Bahan</label>
+        <input type="text" id="editStockName" required>
+      </div>
+
+      <div class="form-group">
+        <label for="editStockUnit">Satuan</label>
+        <input type="text" id="editStockUnit" required>
+      </div>
+
+      <div class="form-group">
+        <label for="editStockQty">Jumlah Stok</label>
+        <input type="number" id="editStockQty" min="0" step="any" required>
+      </div>
+
+      <div class="modal-actions">
+        <button class="danger-button" id="deleteStockButton" type="button">Hapus Stok</button>
+        <button class="secondary-button" id="cancelEditStock" type="button">Batal</button>
+        <button class="primary-button" id="saveEditStock" type="submit">Simpan</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- MODAL TUTUP JUALAN -->
+<div class="modal-overlay" id="closeDayModal">
+  <div class="modal">
+
+    <div class="modal-header">
+      <div>
+        <h3>Tutup Jualan Hari Ini</h3>
+        <p>Periksa ringkasan sebelum mengakhiri penjualan.</p>
+      </div>
+      <button class="close-modal" id="closeCloseDayModal" type="button">×</button>
+    </div>
+
+    <div class="close-day-confirm-content">
+      <div class="close-day-warning-icon">⚠️</div>
+      <div id="closeDaySummary"></div>
+
+      <div class="close-day-warning">
+        Pastikan semua transaksi hari ini sudah selesai sebelum menutup jualan.
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary-button" id="cancelCloseDay" type="button">Batal</button>
+      <button class="danger-button" id="confirmCloseDay" type="button">Ya, Tutup Jualan</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="script.js"></script>
+
+<script src="script.js"></script>
+
 </body>
 </html>

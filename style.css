@@ -1,4 +1,3 @@
-
 :root {
   --green: #168653;
   --green-dark: #106b42;
@@ -731,6 +730,61 @@ input:focus, select:focus {
   font-weight: 700;
 }
 
+/* PEMBAYARAN TUNAI */
+#cashPaymentFields {
+  margin-bottom: 15px;
+}
+
+#cashPaymentFields .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+#cashPaymentFields .form-group label {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#cashReceived {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+#cashReceived:focus {
+  border-color: var(--green);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22,134,83,0.08);
+}
+
+#cashPaymentFields .total-row {
+  background: var(--green-light);
+  border-radius: 9px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+#cashPaymentFields .total-row span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+#cashPaymentFields .total-row strong {
+  font-size: 17px;
+}
+
+#cashPaymentHint {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
 .checkout-button {
   width: 100%;
   border: none;
@@ -916,6 +970,7 @@ td {
   margin-top: 10px;
 }
 
+/* SEMUA MODAL */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -928,6 +983,10 @@ td {
 }
 
 .modal-overlay.show {
+  display: flex;
+}
+
+.modal-overlay.active {
   display: flex;
 }
 
@@ -995,6 +1054,7 @@ td {
   transform: translateY(0);
 }
 
+/* RESPONSIVE */
 @media (max-width: 1150px) {
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1159,5 +1219,238 @@ td {
     right: 15px;
     bottom: 15px;
     text-align: center;
+  }
+}
+
+/* MODAL TAMBAH STOK DAN KONFIRMASI TUTUP JUALAN */
+.stock-add-modal {
+  max-width: 460px;
+}
+
+.stock-current-box,
+.stock-preview-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #f6f8f7;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stock-current-box strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
+.stock-preview-box {
+  background: var(--green-light);
+  border-color: #d8eee1;
+}
+
+.stock-preview-box strong {
+  color: var(--green);
+  font-size: 20px;
+}
+
+.stock-quantity-input {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+}
+
+.stock-quantity-input button {
+  border: 1px solid var(--border);
+  background: #f6f8f7;
+  border-radius: 9px;
+  font-size: 22px;
+  color: var(--green);
+  font-weight: 700;
+  min-height: 43px;
+}
+
+.stock-quantity-input input {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.modal-actions button {
+  flex: 1;
+  min-height: 43px;
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: #f6f8f7;
+  color: #526158;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.close-day-confirm-content {
+  text-align: center;
+  padding: 6px 0 12px;
+}
+
+.close-day-warning-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  background: #fff3e6;
+  border-radius: 16px;
+  font-size: 25px;
+}
+
+.close-day-confirm-content p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.close-day-warning {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #fff8ee;
+  color: #9a682a;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.modal-actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* TOMBOL EDIT MENU DAN STOK */
+.menu-card-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.menu-card-wrap .menu-card {
+  width: 100%;
+  height: 100%;
+  padding-right: 58px;
+}
+
+.card-edit-button {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 2;
+  border: 1px solid #dce9e1;
+  background: #f5faf7;
+  color: #168653;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.card-edit-button:hover {
+  background: #e7f6ed;
+}
+
+.stock-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stock-card-actions button {
+  border: none;
+  background: var(--green-light);
+  color: var(--green);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.stock-card-actions button:hover {
+  background: #d9f0e3;
+}
+
+.danger-button {
+  border: 1px solid #f1d7d7;
+  background: #fff5f5;
+  color: #c43d3d;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.danger-button:hover {
+  background: #ffe8e8;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.modal-actions .danger-button {
+  margin-right: auto;
+}
+
+@media (max-width: 650px) {
+  .menu-card-wrap .menu-card {
+    padding-right: 48px;
+  }
+
+  .card-edit-button {
+    top: 7px;
+    right: 7px;
+    padding: 5px 7px;
+  }
+
+  .stock-card-actions {
+    gap: 4px;
+  }
+
+  .stock-card-actions button {
+    padding: 7px 8px;
+  }
+}
+
+@media (max-width: 550px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 19px;
+    border-radius: 13px;
+  }
+
+  .modal-actions {
+    gap: 8px;
+  }
+
+  .modal-actions button {
+    padding: 10px 8px;
+    font-size: 11px;
   }
 }
