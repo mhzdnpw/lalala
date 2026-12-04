@@ -1454,3 +1454,259 @@ td {
     font-size: 11px;
   }
 }
+
+/* ======================================================
+   PEMBARUAN: PENGINGAT TUTUP JUALAN, LAPORAN, PEMBAYARAN
+====================================================== */
+.pending-close-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  margin: 0 0 22px;
+  border: 1px solid #f0d6a8;
+  border-radius: 12px;
+  background: #fff9ed;
+}
+
+.pending-close-banner[hidden] {
+  display: none;
+}
+
+.pending-close-banner strong {
+  display: block;
+  color: #8a5a13;
+  font-size: 13px;
+}
+
+.pending-close-banner p {
+  margin-top: 5px;
+  color: #8a6b3e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pending-close-banner button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #168653;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pending-inline-note {
+  margin-top: 7px;
+  color: #b7791f;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cash-quick-label {
+  margin: 12px 0 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cash-quick-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 13px;
+}
+
+.cash-quick-buttons button {
+  min-height: 36px;
+  border: 1px solid #dce9e1;
+  border-radius: 8px;
+  background: #f6faf7;
+  color: #176b46;
+  font-size: 11px;
+  font-weight: 700;
+  transition: 0.15s ease;
+}
+
+.cash-quick-buttons button:hover {
+  border-color: var(--green);
+  background: #e9f6ef;
+}
+
+.cash-quick-buttons .cash-exact-button {
+  grid-column: 1 / -1;
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.cash-quick-buttons .cash-exact-button:hover {
+  background: var(--green-dark);
+}
+
+.history-filter-panel {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(180px, 240px) 1fr;
+  align-items: end;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.history-filter-panel .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+}
+
+.history-filter-panel label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.history-filter-panel select,
+.history-filter-panel input {
+  width: 100%;
+  min-height: 40px;
+}
+
+.history-period-label {
+  justify-self: end;
+  padding-bottom: 11px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.sales-chart {
+  min-width: 0;
+}
+
+.sales-chart-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #f4f8f5;
+}
+
+.sales-chart-total span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sales-chart-total strong {
+  color: var(--green);
+  font-size: 17px;
+}
+
+.sales-chart-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 180px;
+  padding: 10px 2px 0;
+  overflow-x: auto;
+}
+
+.sales-chart-column {
+  display: flex;
+  flex: 1 0 24px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 24px;
+  gap: 7px;
+}
+
+.sales-chart-bar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 135px;
+  overflow: hidden;
+  border-radius: 6px 6px 2px 2px;
+  background: #f0f4f1;
+}
+
+.sales-chart-bar-track span {
+  display: block;
+  width: min(70%, 28px);
+  min-height: 0;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #36aa75, #168653);
+}
+
+.sales-chart-column small {
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.sales-chart-bars.monthly {
+  gap: 4px;
+}
+
+.sales-chart-bars.monthly .sales-chart-column {
+  flex-basis: 17px;
+  min-width: 17px;
+}
+
+.sales-chart-bars.monthly .sales-chart-bar-track span {
+  width: 75%;
+}
+
+@media (max-width: 760px) {
+  .history-filter-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .history-period-label {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-bottom: 0;
+    text-align: left;
+  }
+}
+
+@media (max-width: 550px) {
+  .pending-close-banner {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pending-close-banner button {
+    width: 100%;
+  }
+
+  .history-filter-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .history-period-label {
+    grid-column: auto;
+  }
+
+  .sales-chart-total {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cash-quick-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

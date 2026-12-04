@@ -78,6 +78,14 @@
         <div class="welcome-decoration">L</div>
       </div>
 
+      <div id="pendingCloseBanner" class="pending-close-banner" hidden>
+        <div>
+          <strong>Penjualan kemarin belum diselesaikan</strong>
+          <p id="pendingCloseText">Selesaikan penjualan sebelumnya sebelum mulai jualan hari ini.</p>
+        </div>
+        <button id="reviewPendingClose" type="button">Selesaikan Sekarang</button>
+      </div>
+
       <div class="section-heading">
         <div>
           <h3>Ringkasan Hari Ini</h3>
@@ -134,10 +142,23 @@
       <div class="content-card">
         <div class="card-heading">
           <h3>Menu Terlaris</h3>
-          <p>Menu dengan jumlah penjualan terbanyak.</p>
+          <p>Seluruh menu diurutkan berdasarkan jumlah penjualan hari ini.</p>
         </div>
         <div class="popular-list" id="popularMenus">
           <div class="empty-table">Belum ada data penjualan.</div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-heading">
+          <h3>Total Menu Terjual Hari Ini</h3>
+          <p>Jumlah porsi dan nilai penjualan setiap menu, termasuk yang belum terjual.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Menu</th><th>Jumlah Terjual</th><th>Total Penjualan</th></tr></thead>
+            <tbody id="totalMenuSales"><tr><td colspan="3" class="empty-table">Memuat data...</td></tr></tbody>
+          </table>
         </div>
       </div>
 
@@ -247,6 +268,17 @@
                   step="1"
                   placeholder="Masukkan uang pelanggan"
                 >
+              </div>
+
+              <div class="cash-quick-label">Pilih nominal uang</div>
+              <div class="cash-quick-buttons">
+                <button type="button" class="cash-exact-button" id="cashExactButton">Uang Pas</button>
+                <button type="button" data-cash-add="2000">+2.000</button>
+                <button type="button" data-cash-add="5000">+5.000</button>
+                <button type="button" data-cash-add="10000">+10.000</button>
+                <button type="button" data-cash-add="20000">+20.000</button>
+                <button type="button" data-cash-add="50000">+50.000</button>
+                <button type="button" data-cash-add="100000">+100.000</button>
               </div>
 
               <div class="total-row">
@@ -410,15 +442,47 @@
 
       </div>
 
-      <div class="date-filter">
-        <label for="historyDate">Pilih Tanggal</label>
-        <input type="date" id="historyDate">
+      <div class="history-filter-panel">
+        <div class="form-group">
+          <label for="historyPeriod">Periode Rekap</label>
+          <select id="historyPeriod">
+            <option value="day">Harian</option>
+            <option value="week">Mingguan</option>
+            <option value="month">Bulanan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="historyDate">Pilih Tanggal Acuan</label>
+          <input type="date" id="historyDate">
+        </div>
+        <p id="historyPeriodLabel" class="history-period-label">Rekap harian</p>
+      </div>
+
+      <div class="content-card">
+        <div class="card-heading">
+          <h3>Grafik Penjualan</h3>
+          <p id="historyChartSubtitle">Visualisasi penjualan sesuai periode yang dipilih.</p>
+        </div>
+        <div id="historyChart" class="sales-chart"></div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-heading">
+          <h3>Rincian Total Menu Terjual</h3>
+          <p>Jumlah menu dan total nilai penjualan pada periode terpilih.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Menu</th><th>Jumlah Terjual</th><th>Total Penjualan</th></tr></thead>
+            <tbody id="historyMenuSales"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="content-card">
         <div class="card-heading">
           <h3>Daftar Transaksi</h3>
-          <p>Riwayat transaksi berdasarkan tanggal.</p>
+          <p>Riwayat transaksi berdasarkan periode yang dipilih.</p>
         </div>
 
         <div class="table-wrap">
@@ -445,8 +509,8 @@
       <div class="content-card">
         <div class="close-day-card">
           <div>
-            <h3>Tutup Jualan</h3>
-            <p>Catat penjualan hari ini dan jalankan proses tutup jualan.</p>
+            <h3>Selesaikan Penjualan</h3>
+            <p>Selesaikan penjualan pada tanggal yang dipilih setelah semua transaksi hari itu selesai.</p>
             <div id="closeDayInfo"></div>
           </div>
 
