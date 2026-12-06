@@ -16,7 +16,6 @@
 <body>
 <div class="app">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-icon">L</div>
@@ -49,7 +48,6 @@
     </div>
   </aside>
 
-  <!-- MAIN -->
   <main class="main">
 
     <header class="topbar">
@@ -62,6 +60,20 @@
       </div>
 
       <div class="topbar-right">
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Mode tampilan gelap"
+          title="Ganti tema"
+        >
+          <span class="theme-toggle-track" aria-hidden="true">
+            <span class="theme-toggle-thumb"></span>
+          </span>
+          <span class="theme-toggle-label">Terang</span>
+        </button>
         <div class="profile-avatar">L</div>
       </div>
     </header>
@@ -156,8 +168,18 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Menu</th><th>Jumlah Terjual</th><th>Total Penjualan</th></tr></thead>
-            <tbody id="totalMenuSales"><tr><td colspan="3" class="empty-table">Memuat data...</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>Menu</th>
+                <th>Jumlah Terjual</th>
+                <th>Total Penjualan</th>
+              </tr>
+            </thead>
+            <tbody id="totalMenuSales">
+              <tr>
+                <td colspan="3" class="empty-table">Memuat data...</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -197,7 +219,6 @@
 
         </div>
 
-        <!-- KERANJANG -->
         <div class="cart-panel">
 
           <div class="cart-header">
@@ -236,7 +257,7 @@
               <p>Belum ada pesanan</p>
               <small>Pilih menu untuk memulai pesanan.</small>
             </div>
-          </div>
+                      </div>
 
           <div class="cart-footer">
 
@@ -256,7 +277,6 @@
               </button>
             </div>
 
-            <!-- PEMBAYARAN TUNAI -->
             <div id="cashPaymentFields">
 
               <div class="form-group">
@@ -273,6 +293,7 @@
               <div class="cash-quick-label">Pilih nominal uang</div>
               <div class="cash-quick-buttons">
                 <button type="button" class="cash-exact-button" id="cashExactButton">Uang Pas</button>
+                <button type="button" data-cash-add="1000">+1.000</button>
                 <button type="button" data-cash-add="2000">+2.000</button>
                 <button type="button" data-cash-add="5000">+5.000</button>
                 <button type="button" data-cash-add="10000">+10.000</button>
@@ -473,7 +494,13 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Menu</th><th>Jumlah Terjual</th><th>Total Penjualan</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Menu</th>
+                <th>Jumlah Terjual</th>
+                <th>Total Penjualan</th>
+              </tr>
+            </thead>
             <tbody id="historyMenuSales"></tbody>
           </table>
         </div>
@@ -490,7 +517,7 @@
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th>Meja</th>
+                                <th>Meja</th>
                 <th>Pelanggan</th>
                 <th>Menu</th>
                 <th>Total</th>

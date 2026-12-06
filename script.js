@@ -124,164 +124,136 @@ function getMonthTransactions(month = today().slice(0, 7)) {
 // ======================================================
 
 async function loadRemoteData() {
-  const [
-    menuResult,
-    stockResult,
-    recipeResult,
-    transactionResult,
-    detailResult,
-    logResult,
-    closedResult
-  ] = await Promise.all([
-    supabaseClient
-      .from("menu")
-      .select("id,nama,harga,kategori,aktif")
-      .eq("aktif", true)
-      .order("id"),
+  // Setiap tabel dimuat terpisah agar satu tabel yang bermasalah
+  // tidak membuat seluruh menu aplikasi terus menampilkan "Memuat...".
+  const safeFetch = async (label, request) => {
+    let timeoutId;
+    try {
+      // Batas waktu mencegah layar terus menampilkan "Memuat..."
+      // jika koneksi/database tidak memberikan jawaban.
+      const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new Error(`Waktu tunggu tabel ${label} habis (15 detik).`));
+        }, 15000);
+      });
+      const result = await Promise.race([request, timeout]);
+      return { ...result, label };
+    } catch (error) {
+      return { data: null, error, label };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
 
-    supabaseClient
-      .from("bahan")
-      .select("id,nama,satuan,stok,stok_minimum")
-      .order("id"),
-
-    supabaseClient
-      .from("resep_menu")
-      .select("menu_id,bahan_id,jumlah"),
-
-    supabaseClient
-      .from("transaksi")
-      .select("id,nomor_meja,nama_pelanggan,tanggal,total,metode_pembayaran,created_at")
-      .order("created_at", { ascending: false }),
-
-    supabaseClient
-      .from("detail_transaksi")
-      .select("transaksi_id,menu_id,nama_menu,jumlah,harga,subtotal"),
-
-    supabaseClient
-      .from("stock_logs")
-      .select("id,bahan_id,nama_bahan,aktivitas,jumlah,keterangan,created_at")
-      .order("created_at", { ascending: false })
-      .limit(1000),
-
-    supabaseClient
-      .from("closed_days")
-      .select("tanggal,closed_at")
+  const [menuResult, stockResult, recipeResult, transactionResult,
+    detailResult, logResult, closedResult] = await Promise.all([
+    safeFetch("menu", supabaseClient.from("menu").select("id,nama,harga,kategori,aktif").eq("aktif", true).order("id")),
+    safeFetch("bahan", supabaseClient.from("bahan").select("id,nama,satuan,stok,stok_minimum").order("id")),
+    safeFetch("resep_menu", supabaseClient.from("resep_menu").select("menu_id,bahan_id,jumlah")),
+    safeFetch("transaksi", supabaseClient.from("transaksi").select("id,nomor_meja,nama_pelanggan,tanggal,total,metode_pembayaran,created_at").order("created_at", { ascending: false })),
+    safeFetch("detail_transaksi", supabaseClient.from("detail_transaksi").select("transaksi_id,menu_id,nama_menu,jumlah,harga,subtotal")),
+    safeFetch("stock_logs", supabaseClient.from("stock_logs").select("id,bahan_id,nama_bahan,aktivitas,jumlah,keterangan,created_at").order("created_at", { ascending: false }).limit(1000)),
+    safeFetch("closed_days", supabaseClient.from("closed_days").select("tanggal,closed_at"))
   ]);
 
-  const results = [
-    menuResult,
-    stockResult,
-    recipeResult,
-    transactionResult,
-    detailResult,
-    logResult,
-    closedResult
-  ];
+  const results = [menuResult, stockResult, recipeResult, transactionResult,
+    detailResult, logResult, closedResult];
+  const failed = results.filter(result => result.error);
+  failed.forEach(result => console.error(`Gagal memuat tabel ${result.label}:`, result.error));
 
-  const failed = results.find(result => result.error);
-  if (failed) throw failed.error;
-
-  // RESEP
+  // Resep bahan per menu
   const recipes = {};
-
-  (recipeResult.data || []).forEach(item => {
-    if (!recipes[item.menu_id]) recipes[item.menu_id] = [];
-
-    recipes[item.menu_id].push({
-      stock: String(item.bahan_id),
-      qty: Number(item.jumlah)
+  if (!recipeResult.error) {
+    (recipeResult.data || []).forEach(item => {
+      if (!recipes[item.menu_id]) recipes[item.menu_id] = [];
+      recipes[item.menu_id].push({ stock: String(item.bahan_id), qty: Number(item.jumlah) });
     });
-  });
+  }
 
-  // MENU
-  data.menus = (menuResult.data || []).map(item => ({
-    id: Number(item.id),
-    name: item.nama,
-    price: Number(item.harga),
-    category: item.kategori || "Makanan",
-    emoji: item.kategori === "Minuman" ? "🥤" : "🍢",
-    ingredients: recipes[item.id] || []
-  }));
+  // Menu: bila query resep gagal, pertahankan resep yang sudah pernah termuat.
+  if (!menuResult.error) {
+    const previousMenus = new Map(data.menus.map(menu => [String(menu.id), menu]));
+    data.menus = (menuResult.data || []).map(item => {
+      const previous = previousMenus.get(String(item.id));
+      return {
+        id: Number(item.id),
+        name: item.nama,
+        price: Number(item.harga),
+        category: item.kategori || "Makanan",
+        emoji: item.kategori === "Minuman" ? "🥤" : "🍢",
+        ingredients: !recipeResult.error ? (recipes[item.id] || []) : (previous?.ingredients || [])
+      };
+    });
+  }
 
-  // STOK
-  data.stocks = (stockResult.data || []).map(item => ({
-    id: String(item.id),
-    name: item.nama,
-    unit: item.satuan,
-    qty: Number(item.stok),
-    minimum: Number(item.stok_minimum || 0)
-  }));
+  if (!stockResult.error) {
+    data.stocks = (stockResult.data || []).map(item => ({
+      id: String(item.id), name: item.nama, unit: item.satuan,
+      qty: Number(item.stok), minimum: Number(item.stok_minimum || 0)
+    }));
+  }
 
-  // DETAIL TRANSAKSI
-  const details = {};
+  // Riwayat transaksi diperbarui bila kedua tabel transaksi berhasil dibaca.
+  if (!transactionResult.error && !detailResult.error) {
+    const details = {};
+    (detailResult.data || []).forEach(item => {
+      if (!details[item.transaksi_id]) details[item.transaksi_id] = [];
+      details[item.transaksi_id].push({
+        id: Number(item.menu_id), name: item.nama_menu,
+        price: Number(item.harga), qty: Number(item.jumlah),
+        subtotal: Number(item.subtotal)
+      });
+    });
+    data.transactions = (transactionResult.data || []).map(item => {
+      const created = new Date(item.created_at);
+      return {
+        id: Number(item.id), date: item.tanggal,
+        time: created.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        table: item.nomor_meja == null ? "-" : String(item.nomor_meja),
+        customer: item.nama_pelanggan || "", payment: item.metode_pembayaran,
+        total: Number(item.total), items: details[item.id] || []
+      };
+    });
+  }
 
-  (detailResult.data || []).forEach(item => {
-    if (!details[item.transaksi_id]) {
-      details[item.transaksi_id] = [];
+  if (!logResult.error) {
+    data.stockLogs = (logResult.data || []).map(item => {
+      const created = new Date(item.created_at);
+      return {
+        date: created.getFullYear() + "-" + String(created.getMonth() + 1).padStart(2, "0") + "-" + String(created.getDate()).padStart(2, "0"),
+        time: created.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        stockName: item.nama_bahan, type: item.aktivitas,
+        qty: Number(item.jumlah), note: item.keterangan || ""
+      };
+    });
+  }
+
+  if (!closedResult.error) {
+    data.closedDays = (closedResult.data || []).map(item => item.tanggal);
+  }
+
+  // Satu kegagalan saat merender komponen tidak boleh menghentikan komponen lain.
+  const renderTasks = [
+    ["Dashboard", renderDashboard],
+    ["Menu kasir", renderMenus],
+    ["Keranjang", renderCart],
+    ["Stok", renderStocks],
+    ["Riwayat", renderHistory],
+    ["Pilihan bahan resep", updateMenuStockOptions],
+    ["Nomor meja", updateTableNumber],
+    ["Pengingat tutup jualan", updatePendingCloseBanner]
+  ];
+  renderTasks.forEach(([label, render]) => {
+    try {
+      render();
+    } catch (error) {
+      console.error(`Gagal menampilkan ${label}:`, error);
     }
-
-    details[item.transaksi_id].push({
-      id: Number(item.menu_id),
-      name: item.nama_menu,
-      price: Number(item.harga),
-      qty: Number(item.jumlah),
-      subtotal: Number(item.subtotal)
-    });
   });
 
-  // TRANSAKSI
-  data.transactions = (transactionResult.data || []).map(item => {
-    const created = new Date(item.created_at);
-
-    return {
-      id: Number(item.id),
-      date: item.tanggal,
-      time: created.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit"
-      }),
-      table: item.nomor_meja == null
-        ? "-"
-        : String(item.nomor_meja),
-      customer: item.nama_pelanggan || "",
-      payment: item.metode_pembayaran,
-      total: Number(item.total),
-      items: details[item.id] || []
-    };
-  });
-
-  // RIWAYAT STOK
-  data.stockLogs = (logResult.data || []).map(item => {
-    const created = new Date(item.created_at);
-
-    return {
-      date:
-        created.getFullYear() + "-" +
-        String(created.getMonth() + 1).padStart(2, "0") + "-" +
-        String(created.getDate()).padStart(2, "0"),
-      time: created.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit"
-      }),
-      stockName: item.nama_bahan,
-      type: item.aktivitas,
-      qty: Number(item.jumlah),
-      note: item.keterangan || ""
-    };
-  });
-
-  data.closedDays = (closedResult.data || []).map(
-    item => item.tanggal
-  );
-
-  renderDashboard();
-  renderMenus();
-  renderCart();
-  renderStocks();
-  renderHistory();
-  updateMenuStockOptions();
-  updateTableNumber();
-  updatePendingCloseBanner();
+  if (failed.length) {
+    showToast(`Sebagian data gagal dimuat (${failed.map(item => item.label).join(", ")}). Cek Console untuk detail.`);
+  }
 }
 
 function saveData() {
@@ -371,11 +343,10 @@ if (el("todayText")) {
 
 // ======================================================
 // 6. DASHBOARD
-// Ringkasan bulan berjalan + menu terlaris + grafik omzet
 // ======================================================
 
 function renderDashboard() {
-  const transactions = getMonthTransactions();
+  const transactions = getTodayTransactions();
 
   const revenue = transactions.reduce(
     (sum, item) => sum + item.total,
@@ -442,7 +413,7 @@ function renderDashboard() {
     }).join("") || "<p>Belum ada bahan stok.</p>";
   }
 
-  // MENU TERLARIS BULAN INI
+  // MENU TERLARIS HARI INI
   const sold = {};
 
   transactions.forEach(transaction => {
@@ -473,111 +444,22 @@ function renderDashboard() {
     el("totalMenuSales").innerHTML = popular.map(item => {
       const menu = data.menus.find(m => m.name === item.name);
       const price = menu ? menu.price : 0;
-
       return `
-        <div class="popular-item">
-          <span>${escapeHTML(item.name)}</span>
-          <strong>${item.qty} terjual</strong>
-          <small>${formatRupiah(item.qty * price)}</small>
-        </div>
+        <tr>
+          <td>${escapeHTML(item.name)}</td>
+          <td>${item.qty} porsi</td>
+          <td>${formatRupiah(item.qty * price)}</td>
+        </tr>
       `;
-    }).join("") || "<p>Belum ada data penjualan.</p>";
+    }).join("") || '<tr><td colspan="3">Belum ada data penjualan.</td></tr>';
   }
 
-  renderDashboardMonthlyChart();
 }
 
 
 // ======================================================
 // 7. GRAFIK OMZET DASHBOARD BULANAN
 // ======================================================
-
-function renderDashboardMonthlyChart() {
-  const dashboard = el("dashboard");
-  if (!dashboard) return;
-
-  let wrapper = el("dashboardMonthlyChart");
-
-  if (!wrapper) {
-    wrapper = document.createElement("div");
-    wrapper.id = "dashboardMonthlyChart";
-    wrapper.className = "content-card";
-
-    const summary = dashboard.querySelector(".summary-grid");
-
-    if (summary) {
-      summary.insertAdjacentElement("afterend", wrapper);
-    } else {
-      dashboard.appendChild(wrapper);
-    }
-  }
-
-  const month = today().slice(0, 7);
-  const [year, monthNumber] = month.split("-").map(Number);
-  const daysInMonth = new Date(year, monthNumber, 0).getDate();
-
-  const dailyRevenue = {};
-
-  getMonthTransactions(month).forEach(item => {
-    dailyRevenue[item.date] =
-      (dailyRevenue[item.date] || 0) + item.total;
-  });
-
-  const maxRevenue = Math.max(
-    1,
-    ...Object.values(dailyRevenue)
-  );
-
-  const totalRevenue = Object.values(dailyRevenue)
-    .reduce((sum, value) => sum + value, 0);
-
-  const monthName = new Date(year, monthNumber - 1, 1)
-    .toLocaleDateString("id-ID", {
-      month: "long",
-      year: "numeric"
-    });
-
-  const bars = [];
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const date = `${month}-${String(day).padStart(2, "0")}`;
-
-    if (date > today()) break;
-
-    const value = dailyRevenue[date] || 0;
-    const height = value > 0
-      ? Math.max(3, value / maxRevenue * 100)
-      : 0;
-
-    bars.push(`
-      <div class="lalala-chart-column"
-           title="${day} ${monthName}: ${formatRupiah(value)}">
-        <div class="lalala-chart-track">
-          <div class="lalala-chart-bar"
-               style="height:${height}%"></div>
-        </div>
-        <small>${day}</small>
-      </div>
-    `);
-  }
-
-  wrapper.innerHTML = `
-    <div class="card-heading">
-      <h3>Grafik Omzet Bulan Ini</h3>
-      <p>${monthName}</p>
-    </div>
-
-    <div class="lalala-chart-summary">
-      <strong>${formatRupiah(totalRevenue)}</strong>
-      <span>Total omzet bulan ini</span>
-    </div>
-
-    <div class="lalala-month-chart">
-      ${bars.join("")}
-    </div>
-  `;
-}
-
 
 // ======================================================
 // 8. KATEGORI DAN MENU KASIR
@@ -716,7 +598,7 @@ function renderCart() {
   if (!container) return;
 
   const totalQty = cart.reduce(
-    (sum, item) => sum + item.qty,
+        (sum, item) => sum + item.qty,
     0
   );
 
@@ -839,7 +721,7 @@ document.querySelectorAll(".payment-btn").forEach(button => {
   });
 });
 
-// Mendukung kedua nama atribut agar sesuai tombol HTML
+// Mendukung tombol nominal, termasuk tombol Rp1.000
 document.querySelectorAll("[data-cash], [data-cash-add]").forEach(button => {
   button.addEventListener("click", () => {
     if (!cashReceivedInput) return;
@@ -866,9 +748,6 @@ el("cashExactButton")?.addEventListener("click", () => {
 // ======================================================
 // 11. NOMOR MEJA OTOMATIS 1-20 DAN BISA MANUAL
 // ======================================================
-
-// Nomor meja bergilir berdasarkan transaksi terakhir hari ini.
-// Setelah meja 20, kembali ke meja 1.
 
 function getAvailableTable() {
   const transactions = getTodayTransactions();
@@ -1319,7 +1198,7 @@ el("addStockForm")?.addEventListener("submit", async event => {
         .insert({
           bahan_id: inserted.id,
           nama_bahan: name,
-          aktivitas: "Masuk",
+                    aktivitas: "Masuk",
           jumlah: qty,
           keterangan: "Stok awal"
         });
@@ -1821,94 +1700,72 @@ el("editStockForm")?.addEventListener("submit", async event => {
   }
 });
 
-// Penghapusan stok hanya dilakukan atas permintaan pengguna.
-// Riwayat transaksi tidak disentuh.
-el("deleteStockButton")?.addEventListener("click", async () => {
-  if (!ensurePreviousDayClosed()) return;
-
-  const id = Number(el("editStockId").value);
-  const stock = getStock(id);
-
-  if (!stock) return;
-
-  const usedInCart = cart.some(item =>
-    item.ingredients.some(ingredient =>
-      String(ingredient.stock) === String(id)
-    )
-  );
-
-  if (usedInCart) {
-    showToast("Bahan masih digunakan dalam keranjang.");
-    return;
-  }
-
-  if (!confirm(
-    `Hapus bahan "${stock.name}"?\n\n` +
-    "Resep yang menggunakan bahan ini dan riwayat perubahan stoknya juga akan terpengaruh."
-  )) return;
-
-  const button = el("deleteStockButton");
-
-  button.disabled = true;
-  button.textContent = "Menghapus...";
-
-  try {
-    const { error: recipeError } = await supabaseClient
-      .from("resep_menu")
-      .delete()
-      .eq("bahan_id", id);
-
-    if (recipeError) throw recipeError;
-
-    const { error: logError } = await supabaseClient
-      .from("stock_logs")
-      .delete()
-      .eq("bahan_id", id);
-
-    if (logError) throw logError;
-
-    const { error: stockError } = await supabaseClient
-      .from("bahan")
-      .delete()
-      .eq("id", id);
-
-    if (stockError) throw stockError;
-
-    closeEditStock();
-
-    await loadRemoteData();
-    showToast(`Bahan "${stock.name}" berhasil dihapus.`);
-
-  } catch (error) {
-    console.error(error);
-    showToast(error.message || "Stok gagal dihapus.");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Hapus Stok";
-  }
+// Penghapusan stok dinonaktifkan untuk melindungi data bahan,
+// resep, dan riwayat stock_logs yang sudah tersimpan di Supabase.
+el("deleteStockButton")?.addEventListener("click", () => {
+  showToast("Penghapusan stok dinonaktifkan agar data dan riwayat tetap aman.");
 });
 
 
 // ======================================================
 // 22. RIWAYAT PENJUALAN
-// Ringkasan harian + grafik bulanan + rincian tanggal
 // ======================================================
 
 const historyDate = el("historyDate");
+const historyPeriod = el("historyPeriod");
 
 if (historyDate) {
   historyDate.value = today();
   historyDate.addEventListener("change", renderHistory);
 }
 
+historyPeriod?.addEventListener("change", renderHistory);
+
+function getHistoryRange() {
+  const selectedDate = historyDate?.value || today();
+  const period = historyPeriod?.value || "day";
+  const date = new Date(`${selectedDate}T00:00:00`);
+  let start = new Date(date);
+  let end = new Date(date);
+
+  if (period === "week") {
+    const day = (date.getDay() + 6) % 7;
+    start.setDate(date.getDate() - day);
+    end = new Date(start);
+    end.setDate(start.getDate() + 6);
+  } else if (period === "month") {
+    start = new Date(date.getFullYear(), date.getMonth(), 1);
+    end = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+  }
+
+  const toISO = value => [
+    value.getFullYear(),
+    String(value.getMonth() + 1).padStart(2, "0"),
+    String(value.getDate()).padStart(2, "0")
+  ].join("-");
+
+  return {
+    selectedDate,
+    period,
+    startDate: toISO(start),
+    endDate: toISO(end)
+  };
+}
+
 function renderHistory() {
   if (!historyDate) return;
 
-  const selectedDate = historyDate.value || today();
+  const { selectedDate, period, startDate, endDate } = getHistoryRange();
 
   const transactions = data.transactions.filter(
-    item => item.date === selectedDate
+    item => item.date >= startDate && item.date <= endDate
   );
+
+  const periodLabel = el("historyPeriodLabel");
+  if (periodLabel) {
+    const labels = { day: "Rekap harian", week: "Rekap mingguan", month: "Rekap bulanan" };
+    periodLabel.textContent = `${labels[period]}: ${formatDate(startDate)}${startDate !== endDate ? ` – ${formatDate(endDate)}` : ""}`;
+  }
 
   const revenue = transactions.reduce(
     (sum, item) => sum + item.total,
@@ -1941,8 +1798,7 @@ function renderHistory() {
 
   // TABEL TRANSAKSI
   const tbody = el("historyTable");
-
-  if (tbody) {
+    if (tbody) {
     tbody.innerHTML = transactions.map(transaction => {
       const itemsText = transaction.items.map(item =>
         `${escapeHTML(item.name)} (${item.qty})`
@@ -2002,12 +1858,12 @@ function renderHistory() {
 
   if (el("historyMenuSales")) {
     el("historyMenuSales").innerHTML = menuList.map(item => `
-      <div class="popular-item">
-        <span>${escapeHTML(item.name)}</span>
-        <strong>${item.qty} terjual</strong>
-        <small>${formatRupiah(item.revenue)}</small>
-      </div>
-    `).join("") || "<p>Belum ada data menu.</p>";
+      <tr>
+        <td>${escapeHTML(item.name)}</td>
+        <td>${item.qty} terjual</td>
+        <td>${formatRupiah(item.revenue)}</td>
+      </tr>
+    `).join("") || '<tr><td colspan="3">Belum ada data menu.</td></tr>';
   }
 
   renderMonthlyHistoryChart();
@@ -2041,8 +1897,11 @@ function renderHistory() {
   const finishButton = el("finishDayButton");
 
   if (finishButton) {
-    finishButton.disabled = isClosed || selectedDate > today();
+    finishButton.disabled = isClosed || selectedDate > today() || period !== "day";
     finishButton.style.opacity = finishButton.disabled ? "0.5" : "1";
+    finishButton.title = period !== "day"
+      ? "Pilih periode Harian untuk menutup penjualan satu tanggal."
+      : "";
   }
 }
 
@@ -2055,74 +1914,72 @@ function renderMonthlyHistoryChart() {
   const chart = el("historyChart");
   if (!chart) return;
 
-  const selectedDate = historyDate?.value || today();
-  const month = selectedDate.slice(0, 7);
-
-  const [year, monthNumber] = month.split("-").map(Number);
-  const daysInMonth = new Date(year, monthNumber, 0).getDate();
-
-  const transactions = getMonthTransactions(month);
+  const { period, startDate, endDate } = getHistoryRange();
+  const transactions = data.transactions.filter(
+    item => item.date >= startDate && item.date <= endDate
+  );
 
   const dailyRevenue = {};
-
   transactions.forEach(item => {
-    dailyRevenue[item.date] =
-      (dailyRevenue[item.date] || 0) + item.total;
+    dailyRevenue[item.date] = (dailyRevenue[item.date] || 0) + item.total;
   });
-
-  const maxRevenue = Math.max(
-    1,
-    ...Object.values(dailyRevenue)
-  );
 
   const totalRevenue = transactions.reduce(
     (sum, item) => sum + item.total,
     0
   );
+  const maxRevenue = Math.max(1, ...Object.values(dailyRevenue));
 
-  const monthName = new Date(year, monthNumber - 1, 1)
-    .toLocaleDateString("id-ID", {
-      month: "long",
-      year: "numeric"
-    });
-
-  const bars = [];
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const date = `${month}-${String(day).padStart(2, "0")}`;
-
-    if (date > today()) break;
-
-    const value = dailyRevenue[date] || 0;
-    const height = value > 0
-      ? Math.max(3, value / maxRevenue * 100)
-      : 0;
-
-    bars.push(`
-      <div class="lalala-chart-column"
-           title="${day} ${monthName}: ${formatRupiah(value)}">
-        <div class="lalala-chart-track">
-          <div class="lalala-chart-bar"
-               style="height:${height}%"></div>
-        </div>
-        <small>${day}</small>
-      </div>
-    `);
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+  const dates = [];
+  for (const cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+    const date = [
+      cursor.getFullYear(),
+      String(cursor.getMonth() + 1).padStart(2, "0"),
+      String(cursor.getDate()).padStart(2, "0")
+    ].join("-");
+    dates.push(date);
   }
 
-  if (el("historyChartSubtitle")) {
-    el("historyChartSubtitle").textContent =
-      `Grafik omzet harian selama ${monthName}`;
+  const bars = dates.map(date => {
+    const value = dailyRevenue[date] || 0;
+    const height = value > 0 ? Math.max(3, value / maxRevenue * 100) : 0;
+    const dateObject = new Date(`${date}T00:00:00`);
+    const label = period === "month"
+      ? String(dateObject.getDate())
+      : dateObject.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short"
+        });
+
+    return `
+      <div class="sales-chart-column" title="${formatDate(date)}: ${formatRupiah(value)}">
+        <strong class="lalala-chart-value">${formatRupiah(value)}</strong>
+        <div class="sales-chart-bar-track">
+          <span style="height:${height}%"></span>
+        </div>
+        <small>${label}</small>
+      </div>
+    `;
+  }).join("");
+
+  const chartSubtitle = el("historyChartSubtitle");
+  if (chartSubtitle) {
+    chartSubtitle.textContent = period === "day"
+      ? `Omzet pada ${formatDate(startDate)}`
+      : period === "week"
+        ? `Omzet harian ${formatDate(startDate)} sampai ${formatDate(endDate)}`
+        : `Omzet harian selama ${formatDate(startDate).split(" ").slice(1).join(" ")}`;
   }
 
   chart.innerHTML = `
-    <div class="lalala-chart-summary">
+    <div class="sales-chart-total">
+      <span>Total omzet periode ini</span>
       <strong>${formatRupiah(totalRevenue)}</strong>
-      <span>Total omzet ${monthName}</span>
     </div>
-
-    <div class="lalala-month-chart">
-      ${bars.join("")}
+    <div class="sales-chart-bars ${period === "month" ? "monthly" : ""}">
+      ${bars}
     </div>
   `;
 }
@@ -2393,6 +2250,15 @@ window.addEventListener("focus", checkForNewDay);
     }
 
     @media (max-width: 600px) {
+      .dashboard-chart-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .dashboard-chart-toggle {
+        width: 100%;
+      }
+
       .lalala-month-chart {
         gap: 5px;
       }
@@ -2411,6 +2277,46 @@ window.addEventListener("focus", checkForNewDay);
   document.head.appendChild(style);
 })();
 
+
+// ======================================================
+// MODE GELAP
+// ======================================================
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.classList.toggle("dark-mode", isDark);
+  document.body.classList.toggle("dark-mode", isDark);
+
+  const button = el("themeToggle");
+  if (button) {
+    button.setAttribute("aria-checked", String(isDark));
+    button.setAttribute("aria-label", isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
+    button.setAttribute("title", isDark ? "Beralih ke mode terang" : "Beralih ke mode gelap");
+    const label = button.querySelector(".theme-toggle-label");
+    if (label) label.textContent = isDark ? "Gelap" : "Terang";
+  }
+}
+
+const savedTheme = localStorage.getItem("lalala-theme") || "light";
+applyTheme(savedTheme);
+
+// Delegasi klik membuat saklar tetap bekerja walau elemen tombol dirender ulang.
+document.addEventListener("click", event => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest("#themeToggle");
+  if (!button) return;
+  event.preventDefault();
+  const nextTheme = document.documentElement.classList.contains("dark-mode")
+    ? "light"
+    : "dark";
+  try {
+    localStorage.setItem("lalala-theme", nextTheme);
+  } catch (error) {
+    console.warn("Preferensi tema tidak dapat disimpan:", error);
+  }
+  applyTheme(nextTheme);
+});
 
 // ======================================================
 // 27. REALTIME SUPABASE
